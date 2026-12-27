@@ -40,7 +40,7 @@ func TestScraperExistingReports(t *testing.T) {
 	scraper, err := NewScraper(time.Time{}, &Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
 			return &TestEvent{EventTime: fileModified}
@@ -67,7 +67,7 @@ func TestScraperExistingReportsExcluded(t *testing.T) {
 	scraper, err := NewScraper(time.Now(), &Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
 			return &TestEvent{EventTime: fileModified}
@@ -91,7 +91,7 @@ func TestScraperLiveReports(t *testing.T) {
 	scraper, err := NewScraper(time.Time{}, &Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
 			return &TestEvent{EventTime: fileModified}
@@ -127,7 +127,7 @@ func TestScraperExistingStreams(t *testing.T) {
 	scraper, err := NewScraper(time.Time{}, &Stream[StreamEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *StreamEvent {
 			return &StreamEvent{EventTime: fileModified, Token: token}
@@ -154,7 +154,7 @@ func TestScraperExistingStreamsExcluded(t *testing.T) {
 	scraper, err := NewScraper(time.Now(), &Stream[StreamEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *StreamEvent {
 			return &StreamEvent{EventTime: fileModified, Token: token}
@@ -184,7 +184,7 @@ func TestScraperLiveStreams(t *testing.T) {
 	scraper, err := NewScraper(time.Time{}, &Stream[StreamEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *StreamEvent {
 			return &StreamEvent{EventTime: fileModified, Token: token}

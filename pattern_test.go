@@ -17,7 +17,7 @@ func TestSimplePattern(t *testing.T) {
 
 	pattern := Pattern{
 		Directory: tempDir,
-		Pattern:   *regexp.MustCompile("^test.txt$"),
+		Pattern:   regexp.MustCompile("^test.txt$"),
 	}
 
 	require.Equal(t, "test.txt", pattern.MatchToGrouping(p))
@@ -34,7 +34,7 @@ func TestSimplePatternEquivalent(t *testing.T) {
 
 	pattern := Pattern{
 		Directory: tempDir,
-		Pattern:   *regexp.MustCompile("^test.txt$"),
+		Pattern:   regexp.MustCompile("^test.txt$"),
 	}
 
 	require.Equal(t, "test.txt", pattern.MatchToGrouping(p))
@@ -48,7 +48,7 @@ func TestSimplePatternWithGrouping(t *testing.T) {
 
 	pattern := Pattern{
 		Directory: tempDir,
-		Pattern:   *regexp.MustCompile("^test.txt$"),
+		Pattern:   regexp.MustCompile("^test.txt$"),
 		Grouping:  "group",
 	}
 
@@ -63,7 +63,7 @@ func TestDerivedGrouping(t *testing.T) {
 
 	pattern := Pattern{
 		Directory: tempDir,
-		Pattern:   *regexp.MustCompile("^(?P<first>[^_]+)_(?P<second>[^_]+).txt$"),
+		Pattern:   regexp.MustCompile("^(?P<first>[^_]+)_(?P<second>[^_]+).txt$"),
 		Grouping:  "{{first}}_{{second}}",
 	}
 
@@ -80,7 +80,7 @@ func TestDifferentDirectory(t *testing.T) {
 
 	pattern := Pattern{
 		Directory: tempDir2,
-		Pattern:   *regexp.MustCompile("^test.txt$"),
+		Pattern:   regexp.MustCompile("^test.txt$"),
 	}
 
 	require.Equal(t, "", pattern.MatchToGrouping(p))
@@ -95,7 +95,7 @@ func TestPatternDirNotExist(t *testing.T) {
 
 	pattern := Pattern{
 		Directory: filepath.Join(tempDir, "fake"),
-		Pattern:   *regexp.MustCompile("^test.txt$"),
+		Pattern:   regexp.MustCompile("^test.txt$"),
 	}
 
 	require.Equal(t, "", pattern.MatchToGrouping(p))
@@ -107,7 +107,7 @@ func TestFileNotExist(t *testing.T) {
 
 	pattern := Pattern{
 		Directory: tempDir,
-		Pattern:   *regexp.MustCompile("^test.txt$"),
+		Pattern:   regexp.MustCompile("^test.txt$"),
 	}
 
 	require.Equal(t, "", pattern.MatchToGrouping(p))
@@ -121,7 +121,7 @@ func TestMismatchPattern(t *testing.T) {
 
 	pattern := Pattern{
 		Directory: tempDir,
-		Pattern:   *regexp.MustCompile("^other.txt$"),
+		Pattern:   regexp.MustCompile("^other.txt$"),
 	}
 
 	require.Equal(t, "", pattern.MatchToGrouping(p))
