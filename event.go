@@ -1,0 +1,7 @@
+package logscrape
+
+import "time"
+
+type Event interface {
+	Timestamp() time.Time
+}
