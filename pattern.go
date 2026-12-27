@@ -10,7 +10,7 @@ import (
 
 type Pattern struct {
 	Directory string
-	Pattern   regexp.Regexp
+	Pattern   *regexp.Regexp
 	Grouping  string
 }
 

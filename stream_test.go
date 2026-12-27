@@ -26,7 +26,7 @@ func TestStreamNonMatchingDir(t *testing.T) {
 	stream := &Stream[TestEvent]{
 		Pattern: Pattern{
 			Directory: patternPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *TestEvent {
 			return &TestEvent{EventTime: time.Now()}
@@ -45,7 +45,7 @@ func TestStreamNonMatchingFilename(t *testing.T) {
 	stream := &Stream[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("^other.txt$"),
+			Pattern:   regexp.MustCompile("^other.txt$"),
 		},
 		Processor: func(fileModified time.Time, token string) *TestEvent {
 			return &TestEvent{EventTime: time.Now()}
@@ -64,7 +64,7 @@ func TestStreamFileDoesNotExist(t *testing.T) {
 	stream := &Stream[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *TestEvent {
 			return &TestEvent{EventTime: time.Now()}
@@ -87,7 +87,7 @@ func TestStreamNilFromProcessor(t *testing.T) {
 	stream := &Stream[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *TestEvent {
 			require.Equal(t, "DATA", token)
@@ -113,7 +113,7 @@ func TestStreamDanglingLine(t *testing.T) {
 	stream := &Stream[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *TestEvent {
 			return &TestEvent{EventTime: fileModified}
@@ -137,7 +137,7 @@ func TestStreamSingleLine(t *testing.T) {
 	stream := &Stream[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *TestEvent {
 			require.Equal(t, "DATA", token)
@@ -163,7 +163,7 @@ func TestStreamMultiEvent(t *testing.T) {
 	stream := &Stream[StreamEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, token string) *StreamEvent {
 			return &StreamEvent{EventTime: fileModified, Token: token}

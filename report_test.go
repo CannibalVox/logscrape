@@ -36,7 +36,7 @@ func TestReportNonMatchingDir(t *testing.T) {
 	report := &Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: patternPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
 			return &TestEvent{EventTime: time.Now()}
@@ -55,7 +55,7 @@ func TestReportNonMatchingFilename(t *testing.T) {
 	report := &Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("^other.txt$"),
+			Pattern:   regexp.MustCompile("^other.txt$"),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
 			return &TestEvent{EventTime: time.Now()}
@@ -74,7 +74,7 @@ func TestReportFileDoesNotExist(t *testing.T) {
 	report := &Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
 			return &TestEvent{EventTime: time.Now()}
@@ -97,7 +97,7 @@ func TestReportNilFromProcessor(t *testing.T) {
 	report := &Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
 			data, err := io.ReadAll(r)
@@ -125,7 +125,7 @@ func TestReportSuccess(t *testing.T) {
 	report := &Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: dirPath,
-			Pattern:   *regexp.MustCompile("."),
+			Pattern:   regexp.MustCompile("."),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
 			data, err := io.ReadAll(r)
