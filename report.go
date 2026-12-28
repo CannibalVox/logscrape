@@ -41,10 +41,10 @@ func (r *Report[T]) ScrapeEvents(filePath string, modified time.Time, errors cha
 	defer tryClose(file, errors)
 
 	val, err := r.Processor(modified, file)
+	r.mostRecentFile[grouping] = modified
 	if err != nil {
 		errors <- err
 	} else if val != nil {
-		r.mostRecentFile[grouping] = modified
 		return []T{*val}
 	}
 
