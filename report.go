@@ -18,6 +18,10 @@ func (r *Report[T]) SourceDirectory() string {
 	return r.Pattern.Directory
 }
 
+func (r *Report[T]) TimeHorizon() time.Time {
+	return r.Pattern.TimeHorizon
+}
+
 func (r *Report[T]) ScrapeEvents(filePath string, modified time.Time, errors chan<- error) []T {
 	if r.mostRecentFile == nil {
 		r.mostRecentFile = make(map[string]time.Time)
