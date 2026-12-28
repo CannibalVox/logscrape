@@ -1,10 +1,12 @@
 package logscrape
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"time"
 
 	"github.com/fsnotify/fsnotify"
@@ -16,15 +18,13 @@ type Scraper[T Event] struct {
 	errors   chan error
 	complete chan struct{}
 
-	startTime time.Time
-
 	sources []Source[T]
 }
 
 // NewScraper creates an underlying file watcher and launched a goroutine and work group
 // to respond to file watcher events.  The resulting events and errors are queued to
 // the scraper's events and errors channels.
-func NewScraper[T Event](timeHorizon time.Time, sources ...Source[T]) (*Scraper[T], error) {
+func NewScraper[T Event](sources ...Source[T]) (*Scraper[T], error) {
 	directories := uniqueDirectories(sources)
 
 	watcher, err := fsnotify.NewWatcher()
@@ -40,8 +40,6 @@ func NewScraper[T Event](timeHorizon time.Time, sources ...Source[T]) (*Scraper[
 		events:   make(chan T, 4*runtime.NumCPU()),
 		errors:   make(chan error, 4*runtime.NumCPU()),
 		complete: make(chan struct{}, 1),
-
-		startTime: timeHorizon,
 
 		sources: sources,
 	}
@@ -95,6 +93,12 @@ func (s *Scraper[T]) doScrape(directories []string) {
 // sources.  For each directory, it passes off all files within to the internal work
 // queue
 func (s *Scraper[T]) initialScrape(directories []string) {
+	type dirFile struct {
+		fullPath string
+		modified time.Time
+	}
+
+	var allFiles []dirFile
 	for _, directory := range directories {
 		dirEntries, err := os.ReadDir(directory)
 		if err != nil {
@@ -107,8 +111,25 @@ func (s *Scraper[T]) initialScrape(directories []string) {
 				continue
 			}
 
-			s.scrapeEvents(filepath.Join(directory, entry.Name()))
+			fullPath := filepath.Join(directory, entry.Name())
+			info, err := entry.Info()
+			var modified time.Time
+			if err != nil {
+				s.errors <- fmt.Errorf("could not read modified time for file '%s': %w", fullPath, err)
+			} else {
+				modified = info.ModTime()
+			}
+
+			allFiles = append(allFiles, dirFile{fullPath: fullPath, modified: modified})
 		}
+	}
+
+	slices.SortFunc(allFiles, func(left dirFile, right dirFile) int {
+		return cmp.Compare(right.modified.UnixNano(), left.modified.UnixNano())
+	})
+
+	for _, file := range allFiles {
+		s.scrapeEvents(file.fullPath)
 	}
 }
 
@@ -155,21 +176,15 @@ func (s *Scraper[T]) scrapeEvents(relPath string) {
 		return
 	}
 
-	// Ignore any file changes that are before the dedicated start time
-	if !fileInfo.ModTime().After(s.startTime) {
-		return
-	}
-
 	for _, source := range s.sources {
+		// Ignore any file changes that are before the dedicated start time
+		if !fileInfo.ModTime().After(source.TimeHorizon()) {
+			return
+		}
+
 		events := source.ScrapeEvents(absPath, fileInfo.ModTime(), s.errors)
 		for _, event := range events {
-			// Reports will generally have an event timestamp that matches their
-			// file modified time (more or less) but streams can have hundreds of
-			// events spanning a range of time, so ignore any from before our
-			// dedicated start time
-			if event.Timestamp().After(s.startTime) {
-				s.events <- event
-			}
+			s.events <- event
 		}
 	}
 }

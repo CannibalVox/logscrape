@@ -25,6 +25,10 @@ func (s *Stream[T]) SourceDirectory() string {
 	return s.Pattern.Directory
 }
 
+func (s *Stream[T]) TimeHorizon() time.Time {
+	return s.Pattern.TimeHorizon
+}
+
 func (s *Stream[T]) ScrapeEvents(filePath string, modified time.Time, errors chan<- error) []T {
 	if s.fileDataByName == nil {
 		s.fileDataByName = make(map[string]*fileData)
@@ -128,7 +132,15 @@ func (s *Stream[T]) ScrapeEvents(filePath string, modified time.Time, errors cha
 			if err != nil {
 				errors <- err
 			} else if event != nil {
-				retVal = append(retVal, *event)
+				actualEvent := *event
+
+				// Reports will generally have an event timestamp that matches their
+				// file modified time (more or less) but streams can have hundreds of
+				// events spanning a range of time, so ignore any from before our
+				// dedicated start time
+				if actualEvent.Timestamp().After(s.Pattern.TimeHorizon) {
+					retVal = append(retVal, actualEvent)
+				}
 			}
 		}
 	}

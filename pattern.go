@@ -6,12 +6,14 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 )
 
 type Pattern struct {
-	Directory string
-	Pattern   *regexp.Regexp
-	Grouping  string
+	Directory   string
+	Pattern     *regexp.Regexp
+	Grouping    string
+	TimeHorizon time.Time
 }
 
 func (p Pattern) MatchToGrouping(path string) string {

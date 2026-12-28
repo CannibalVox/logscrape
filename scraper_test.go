@@ -37,7 +37,7 @@ func TestScraperExistingReports(t *testing.T) {
 	fileInfo, err := os.Stat(filepath.Join(tmpDir, "test.txt"))
 	require.NoError(t, err)
 
-	scraper, err := NewScraper(time.Time{}, &Report[TestEvent]{
+	scraper, err := NewScraper(&Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
@@ -64,10 +64,11 @@ func TestScraperExistingReportsExcluded(t *testing.T) {
 	err := os.WriteFile(filepath.Join(tmpDir, "test.txt"), []byte("DATA"), 0644)
 	require.NoError(t, err)
 
-	scraper, err := NewScraper(time.Now(), &Report[TestEvent]{
+	scraper, err := NewScraper(&Report[TestEvent]{
 		Pattern: Pattern{
-			Directory: tmpDir,
-			Pattern:   regexp.MustCompile("."),
+			Directory:   tmpDir,
+			Pattern:     regexp.MustCompile("."),
+			TimeHorizon: time.Now(),
 		},
 		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
 			return &TestEvent{EventTime: fileModified}, nil
@@ -88,7 +89,7 @@ func TestScraperExistingReportsExcluded(t *testing.T) {
 func TestScraperLiveReports(t *testing.T) {
 	tmpDir := t.TempDir()
 
-	scraper, err := NewScraper(time.Time{}, &Report[TestEvent]{
+	scraper, err := NewScraper(&Report[TestEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
@@ -124,7 +125,7 @@ func TestScraperExistingStreams(t *testing.T) {
 	fileInfo, err := os.Stat(filepath.Join(tmpDir, "test.txt"))
 	require.NoError(t, err)
 
-	scraper, err := NewScraper(time.Time{}, &Stream[StreamEvent]{
+	scraper, err := NewScraper(&Stream[StreamEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
@@ -151,10 +152,11 @@ func TestScraperExistingStreamsExcluded(t *testing.T) {
 	err := os.WriteFile(filepath.Join(tmpDir, "test.txt"), []byte("DATA\nSecond Value\n"), 0644)
 	require.NoError(t, err)
 
-	scraper, err := NewScraper(time.Now(), &Stream[StreamEvent]{
+	scraper, err := NewScraper(&Stream[StreamEvent]{
 		Pattern: Pattern{
-			Directory: tmpDir,
-			Pattern:   regexp.MustCompile("."),
+			Directory:   tmpDir,
+			Pattern:     regexp.MustCompile("."),
+			TimeHorizon: time.Now(),
 		},
 		Processor: func(fileModified time.Time, token string) (*StreamEvent, error) {
 			return &StreamEvent{EventTime: fileModified, Token: token}, nil
@@ -181,7 +183,7 @@ func TestScraperLiveStreams(t *testing.T) {
 	fileInfo, err := os.Stat(filepath.Join(tmpDir, "test.txt"))
 	require.NoError(t, err)
 
-	scraper, err := NewScraper(time.Time{}, &Stream[StreamEvent]{
+	scraper, err := NewScraper(&Stream[StreamEvent]{
 		Pattern: Pattern{
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
