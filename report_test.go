@@ -1,6 +1,7 @@
 package logscrape
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -38,8 +39,8 @@ func TestReportNonMatchingDir(t *testing.T) {
 			Directory: patternPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
-			return &TestEvent{EventTime: time.Now()}
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
+			return &TestEvent{EventTime: time.Now()}, nil
 		},
 	}
 
@@ -57,8 +58,8 @@ func TestReportNonMatchingFilename(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("^other.txt$"),
 		},
-		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
-			return &TestEvent{EventTime: time.Now()}
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
+			return &TestEvent{EventTime: time.Now()}, nil
 		},
 	}
 
@@ -76,8 +77,8 @@ func TestReportFileDoesNotExist(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
-			return &TestEvent{EventTime: time.Now()}
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
+			return &TestEvent{EventTime: time.Now()}, nil
 		},
 	}
 
@@ -99,12 +100,12 @@ func TestReportNilFromProcessor(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
 			data, err := io.ReadAll(r)
 			require.NoError(t, err)
 			require.Equal(t, "DATA", string(data))
 
-			return nil
+			return nil, nil
 		},
 	}
 
@@ -112,6 +113,33 @@ func TestReportNilFromProcessor(t *testing.T) {
 	events := report.ScrapeEvents(filepath.Join(dirPath, "test.txt"), timestamp, errChan)
 
 	require.NoError(t, errFromChannel(errChan))
+	require.Len(t, events, 0)
+}
+
+func TestReportErrorFromProcessor(t *testing.T) {
+	dirPath := t.TempDir()
+	timestamp := time.Now()
+	err := os.WriteFile(filepath.Join(dirPath, "test.txt"), []byte("DATA"), 0644)
+	require.NoError(t, err)
+
+	report := &Report[TestEvent]{
+		Pattern: Pattern{
+			Directory: dirPath,
+			Pattern:   regexp.MustCompile("."),
+		},
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
+			data, err := io.ReadAll(r)
+			require.NoError(t, err)
+			require.Equal(t, "DATA", string(data))
+
+			return nil, fmt.Errorf("error")
+		},
+	}
+
+	errChan := make(chan error, 10)
+	events := report.ScrapeEvents(filepath.Join(dirPath, "test.txt"), timestamp, errChan)
+
+	require.EqualError(t, errFromChannel(errChan), "error")
 	require.Len(t, events, 0)
 }
 
@@ -127,12 +155,12 @@ func TestReportSuccess(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
 			data, err := io.ReadAll(r)
 			require.NoError(t, err)
 			require.Equal(t, "DATA", string(data))
 
-			return &TestEvent{EventTime: fileModified}
+			return &TestEvent{EventTime: fileModified}, nil
 		},
 	}
 

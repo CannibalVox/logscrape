@@ -9,7 +9,7 @@ import (
 
 type Report[T Event] struct {
 	Pattern
-	Processor func(fileModified time.Time, reader io.Reader) *T
+	Processor func(fileModified time.Time, reader io.Reader) (*T, error)
 
 	mostRecentFile map[string]time.Time
 }
@@ -40,11 +40,13 @@ func (r *Report[T]) ScrapeEvents(filePath string, modified time.Time, errors cha
 	}
 	defer tryClose(file, errors)
 
-	val := r.Processor(modified, file)
-	if val == nil {
-		return nil
+	val, err := r.Processor(modified, file)
+	if err != nil {
+		errors <- err
+	} else if val != nil {
+		r.mostRecentFile[grouping] = modified
+		return []T{*val}
 	}
 
-	r.mostRecentFile[grouping] = modified
-	return []T{*val}
+	return nil
 }
