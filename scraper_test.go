@@ -42,8 +42,8 @@ func TestScraperExistingReports(t *testing.T) {
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
-			return &TestEvent{EventTime: fileModified}
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
+			return &TestEvent{EventTime: fileModified}, nil
 		},
 	})
 	require.NoError(t, err)
@@ -69,8 +69,8 @@ func TestScraperExistingReportsExcluded(t *testing.T) {
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
-			return &TestEvent{EventTime: fileModified}
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
+			return &TestEvent{EventTime: fileModified}, nil
 		},
 	})
 	require.NoError(t, err)
@@ -93,8 +93,8 @@ func TestScraperLiveReports(t *testing.T) {
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, r io.Reader) *TestEvent {
-			return &TestEvent{EventTime: fileModified}
+		Processor: func(fileModified time.Time, r io.Reader) (*TestEvent, error) {
+			return &TestEvent{EventTime: fileModified}, nil
 		},
 	})
 	require.NoError(t, err)
@@ -129,8 +129,8 @@ func TestScraperExistingStreams(t *testing.T) {
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *StreamEvent {
-			return &StreamEvent{EventTime: fileModified, Token: token}
+		Processor: func(fileModified time.Time, token string) (*StreamEvent, error) {
+			return &StreamEvent{EventTime: fileModified, Token: token}, nil
 		},
 	})
 	require.NoError(t, err)
@@ -156,8 +156,8 @@ func TestScraperExistingStreamsExcluded(t *testing.T) {
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *StreamEvent {
-			return &StreamEvent{EventTime: fileModified, Token: token}
+		Processor: func(fileModified time.Time, token string) (*StreamEvent, error) {
+			return &StreamEvent{EventTime: fileModified, Token: token}, nil
 		},
 	})
 	require.NoError(t, err)
@@ -186,8 +186,8 @@ func TestScraperLiveStreams(t *testing.T) {
 			Directory: tmpDir,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *StreamEvent {
-			return &StreamEvent{EventTime: fileModified, Token: token}
+		Processor: func(fileModified time.Time, token string) (*StreamEvent, error) {
+			return &StreamEvent{EventTime: fileModified, Token: token}, nil
 		},
 	})
 	require.NoError(t, err)

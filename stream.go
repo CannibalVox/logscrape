@@ -15,7 +15,7 @@ type fileData struct {
 
 type Stream[T Event] struct {
 	Pattern
-	Processor func(fileModified time.Time, token string) *T
+	Processor func(fileModified time.Time, token string) (*T, error)
 	Splitter  bufio.SplitFunc
 
 	fileDataByName map[string]*fileData
@@ -124,8 +124,10 @@ func (s *Stream[T]) ScrapeEvents(filePath string, modified time.Time, errors cha
 			thisFile.progress += int64(advance)
 			start += advance
 
-			event := s.Processor(modified, string(token))
-			if event != nil {
+			event, err := s.Processor(modified, string(token))
+			if err != nil {
+				errors <- err
+			} else if event != nil {
 				retVal = append(retVal, *event)
 			}
 		}

@@ -1,6 +1,7 @@
 package logscrape
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -28,8 +29,8 @@ func TestStreamNonMatchingDir(t *testing.T) {
 			Directory: patternPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *TestEvent {
-			return &TestEvent{EventTime: time.Now()}
+		Processor: func(fileModified time.Time, token string) (*TestEvent, error) {
+			return &TestEvent{EventTime: time.Now()}, nil
 		},
 	}
 
@@ -47,8 +48,8 @@ func TestStreamNonMatchingFilename(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("^other.txt$"),
 		},
-		Processor: func(fileModified time.Time, token string) *TestEvent {
-			return &TestEvent{EventTime: time.Now()}
+		Processor: func(fileModified time.Time, token string) (*TestEvent, error) {
+			return &TestEvent{EventTime: time.Now()}, nil
 		},
 	}
 
@@ -66,8 +67,8 @@ func TestStreamFileDoesNotExist(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *TestEvent {
-			return &TestEvent{EventTime: time.Now()}
+		Processor: func(fileModified time.Time, token string) (*TestEvent, error) {
+			return &TestEvent{EventTime: time.Now()}, nil
 		},
 	}
 
@@ -89,10 +90,10 @@ func TestStreamNilFromProcessor(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *TestEvent {
+		Processor: func(fileModified time.Time, token string) (*TestEvent, error) {
 			require.Equal(t, "DATA", token)
 
-			return nil
+			return nil, nil
 		},
 	}
 
@@ -100,6 +101,32 @@ func TestStreamNilFromProcessor(t *testing.T) {
 	events := stream.ScrapeEvents(filepath.Join(dirPath, "test.txt"), timestamp, errChan)
 
 	require.NoError(t, errFromChannel(errChan))
+	require.Len(t, events, 0)
+}
+
+func TestStreamErrorFromProcessor(t *testing.T) {
+	dirPath := t.TempDir()
+	timestamp := time.Now()
+
+	err := os.WriteFile(filepath.Join(dirPath, "test.txt"), []byte("DATA\n"), 0644)
+	require.NoError(t, err)
+
+	stream := &Stream[TestEvent]{
+		Pattern: Pattern{
+			Directory: dirPath,
+			Pattern:   regexp.MustCompile("."),
+		},
+		Processor: func(fileModified time.Time, token string) (*TestEvent, error) {
+			require.Equal(t, "DATA", token)
+
+			return nil, fmt.Errorf("error")
+		},
+	}
+
+	errChan := make(chan error, 10)
+	events := stream.ScrapeEvents(filepath.Join(dirPath, "test.txt"), timestamp, errChan)
+
+	require.EqualError(t, errFromChannel(errChan), "error")
 	require.Len(t, events, 0)
 }
 
@@ -115,8 +142,8 @@ func TestStreamDanglingLine(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *TestEvent {
-			return &TestEvent{EventTime: fileModified}
+		Processor: func(fileModified time.Time, token string) (*TestEvent, error) {
+			return &TestEvent{EventTime: fileModified}, nil
 		},
 	}
 
@@ -139,10 +166,10 @@ func TestStreamSingleLine(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *TestEvent {
+		Processor: func(fileModified time.Time, token string) (*TestEvent, error) {
 			require.Equal(t, "DATA", token)
 
-			return &TestEvent{EventTime: fileModified}
+			return &TestEvent{EventTime: fileModified}, nil
 		},
 	}
 
@@ -165,8 +192,8 @@ func TestStreamMultiEvent(t *testing.T) {
 			Directory: dirPath,
 			Pattern:   regexp.MustCompile("."),
 		},
-		Processor: func(fileModified time.Time, token string) *StreamEvent {
-			return &StreamEvent{EventTime: fileModified, Token: token}
+		Processor: func(fileModified time.Time, token string) (*StreamEvent, error) {
+			return &StreamEvent{EventTime: fileModified, Token: token}, nil
 		},
 	}
 
